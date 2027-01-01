@@ -27,7 +27,7 @@ jobs:
       - name: Install XRobot
         run: |
           git config --global --add safe.directory '*'
-          pip install "xrobot==$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)"
+          bash .github/scripts/install-xrobot.sh
 
       - name: Check the configuration format
         run: xrobot format --check
@@ -73,7 +73,7 @@ jobs:
 
       - name: Resolve the XRobot modules
         run: |
-          pip install "xrobot==$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)"
+          bash .github/scripts/install-xrobot.sh
           xrobot setup --frozen
 
       - name: Configure
@@ -107,7 +107,7 @@ jobs:
 
       - name: Resolve the XRobot modules
         run: |
-          pip install "xrobot==$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)"
+          bash .github/scripts/install-xrobot.sh
           xrobot setup --frozen
 
       - name: Configure
