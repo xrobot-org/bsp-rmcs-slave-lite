@@ -109,7 +109,7 @@ The configuration format is described in the [XRobot documentation](https://xrob
 
 ## 5. 构建 / Build
 
-构建需要 HPM SDK v1.13.0、CMake（3.23 或更高）、Ninja 和 HPM RISC-V GCC 工具链。环境变量 `HPM_SDK_BASE` 指向 SDK，`GNURISCV_TOOLCHAIN_PATH` 指向工具链目录。XRobot 为 1.0.0，与 `Modules/modules.yaml` 的 `xrobot:` 一致。
+构建需要 HPM SDK v1.13.0、CMake（3.23 或更高）、Ninja 和 HPM RISC-V GCC 工具链。环境变量 `HPM_SDK_BASE` 指向 SDK，`GNURISCV_TOOLCHAIN_PATH` 指向工具链目录。安装脚本读取 `Modules/modules.yaml` 中固定的 XRobot 版本。
 
 ```bash
 git clone --recursive https://github.com/xrobot-org/bsp-rmcs-slave-lite.git
@@ -117,7 +117,7 @@ git clone --depth 1 --branch v1.13.0 https://github.com/hpmicro/hpm_sdk.git
 export HPM_SDK_BASE="$PWD/hpm_sdk"
 export GNURISCV_TOOLCHAIN_PATH=<工具链目录>
 cd bsp-rmcs-slave-lite
-pip install xrobot==1.0.0
+bash .github/scripts/install-xrobot.sh
 xrobot setup
 cmake --preset debug-flash-xip
 cmake --build --preset debug-flash-xip
@@ -127,7 +127,7 @@ cmake --build --preset debug-flash-xip
 
 ```bash
 docker run --rm -v "$PWD:/src" -w /src ghcr.io/xrobot-org/docker-image-hpm:main \
-  bash -c 'pip install xrobot==1.0.0 && xrobot setup && cmake --preset debug-flash-xip && cmake --build --preset debug-flash-xip'
+  bash -c 'bash .github/scripts/install-xrobot.sh && xrobot setup && cmake --preset debug-flash-xip && cmake --build --preset debug-flash-xip'
 ```
 
 `xrobot setup` 拉取模块、检查配置并生成 `User/xrobot_main.hpp`。预设如下，每个预设的构建目录是 `build/<预设名>/`，产物为其中的 `output/demo.elf` 和 `output/demo.bin`，例如 `build/release-flash-xip/output/demo.elf`。
@@ -142,7 +142,7 @@ docker run --rm -v "$PWD:/src" -w /src ghcr.io/xrobot-org/docker-image-hpm:main 
 
 `.github/workflows/build.yml` 在上述镜像中检查配置格式、按 `xrobot.lock` 解析模块，并以 HPM SDK v1.13.0 构建三个预设，另外构建 `RMCS_KEEP_JTAG=OFF` 的 `release-flash-xip`。其中的 `libxr-master` 作业每天运行一次，把 `libxr/` 更新到 LibXR 的 `master` 后构建，作业失败不影响工作流结果。
 
-Building needs HPM SDK v1.13.0, CMake (3.23 or newer), Ninja and the HPM RISC-V GCC toolchain. The environment variable `HPM_SDK_BASE` points at the SDK and `GNURISCV_TOOLCHAIN_PATH` at the toolchain directory. XRobot is 1.0.0, matching `xrobot:` in `Modules/modules.yaml`. The image `ghcr.io/xrobot-org/docker-image-hpm:main` provides CMake, Ninja, Python, the toolchain and HPM SDK v1.13.0, with `HPM_SDK_BASE` and `GNURISCV_TOOLCHAIN_PATH` set, as in the commands above.
+Building needs HPM SDK v1.13.0, CMake (3.23 or newer), Ninja and the HPM RISC-V GCC toolchain. The environment variable `HPM_SDK_BASE` points at the SDK and `GNURISCV_TOOLCHAIN_PATH` at the toolchain directory. The install script reads the XRobot pin in `Modules/modules.yaml`. The image `ghcr.io/xrobot-org/docker-image-hpm:main` provides CMake, Ninja, Python, the toolchain and HPM SDK v1.13.0, with `HPM_SDK_BASE` and `GNURISCV_TOOLCHAIN_PATH` set, as in the commands above.
 
 `xrobot setup` fetches the Modules, checks the configurations and generates `User/xrobot_main.hpp`. The presets are listed above; each builds in `build/<preset>/` and produces `output/demo.elf` and `output/demo.bin` there, for example `build/release-flash-xip/output/demo.elf`.
 
